@@ -1,3 +1,4 @@
+
 # STMIK-MI Enrollment Analytics — Data Mining Strategi Marketing Kampus
 
 Backend API dan pipeline data untuk menganalisis **pola & faktor keputusan
@@ -118,3 +119,6 @@ public/         dashboard front-end
 ## Lisensi
 
 MIT
+
+# stmik-mi-analytics
+
