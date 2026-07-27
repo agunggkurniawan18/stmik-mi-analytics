@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kelompok 6 — Analisis Proses Pendaftaran STMIK-MI</title>
+<meta name="description" content="Dashboard analisis pola dan faktor keputusan pendaftaran mahasiswa STMIK-MI — Kelompok 6 UAS PBO">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#f0f4f8;
+    --surface:#ffffff;
+    --surface-2:#f8fafc;
+    --primary:#0f172a;
+    --primary-soft:#334155;
+    --muted:#64748b;
+    --accent:#6366f1;
+    --accent-h:#4f46e5;
+    --green:#10b981;
+    --amber:#f59e0b;
+    --red:#ef4444;
+    --border:#e2e8f0;
+    --border-light:#f1f5f9;
+    --shadow:0 1px 3px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.06);
+    --shadow-hover:0 8px 32px rgba(99,102,241,.18);
+    --radius:14px;
+    --radius-sm:8px;
+    --tr:all .2s cubic-bezier(.4,0,.2,1);
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--primary);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    font-size:14px;
+    line-height:1.6;
+  }
+  ::selection{background:var(--accent);color:#fff;}
+  a{color:var(--accent);}
+  strong{font-weight:600;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px;}
+
+  /* ===== SITE HEADER ===== */
+  .site-header{
+    background:var(--primary);
+    position:sticky;
+    top:0;
+    z-index:100;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .header-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:13px 0;
+    gap:16px;
+  }
+  .header-logo{display:flex;align-items:center;gap:10px;}
+  .header-badge{
+    background:var(--accent);
+    color:#fff;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding:3px 9px;
+    border-radius:6px;
+    flex-shrink:0;
+  }
+  .header-title{
+    font-size:14px;
+    font-weight:600;
+    color:#fff;
+    letter-spacing:-.01em;
+  }
+  .header-meta{
+    font-size:11.5px;
+    color:rgba(255,255,255,.35);
+    display:flex;
+    align-items:center;
+    gap:16px;
+    white-space:nowrap;
+  }
+  @media(max-width:640px){.header-meta{display:none;}}
+
+  /* ===== HERO ===== */
+  .hero{
+    background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 55%,#1a2e45 100%);
+    color:#fff;
+    padding:60px 0 52px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(ellipse 60% 80% at 80% 20%,rgba(99,102,241,.22) 0%,transparent 60%),
+      radial-gradient(ellipse 40% 60% at 10% 80%,rgba(16,185,129,.12) 0%,transparent 50%);
+    pointer-events:none;
+  }
+  .hero-content{position:relative;}
+  .hero-eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:100px;
+    padding:6px 14px;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,.65);
+    margin-bottom:22px;
+  }
+  .hero-pulse{
+    width:7px;height:7px;
+    border-radius:50%;
+    background:#34d399;
+    animation:pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot{
+    0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.6);}
+    50%{box-shadow:0 0 0 6px rgba(52,211,153,0);}
+  }
+  .hero h1{
+    font-size:clamp(26px,4vw,46px);
+    font-weight:800;
+    line-height:1.1;
+    letter-spacing:-.04em;
+    margin:0 0 16px;
+    max-width:680px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(90deg,#818cf8,#34d399);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .hero-desc{
+    font-size:15px;
+    color:rgba(255,255,255,.5);
+    max-width:500px;
+    line-height:1.75;
+    margin-bottom:40px;
+  }
+  .hero-stats{display:flex;gap:40px;flex-wrap:wrap;}
+  .hero-stat .num{
+    font-size:40px;
+    font-weight:800;
+    letter-spacing:-.05em;
+    line-height:1;
+    color:#fff;
+    font-variant-numeric:tabular-nums;
+  }
+  .hero-stat .lbl{
+    font-size:11px;
+    color:rgba(255,255,255,.38);
+    font-weight:500;
+    margin-top:6px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+
+  /* ===== DATABAR ===== */
+  .databar{
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:11px 0;
+  }
+  .databar-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .data-status{
+    font-size:13px;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .live-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--green);
+    flex-shrink:0;
+    animation:pulse-dot 2s infinite;
+  }
+  .data-status strong{color:var(--primary);font-weight:600;}
+  .data-actions{display:flex;gap:8px;align-items:center;}
+  #uploadMsg{font-size:12px;}
+  #uploadMsg.ok{color:var(--green);}
+  #uploadMsg.err{color:var(--red);}
+  #resetBtn{
+    font-size:12px;
+    font-weight:500;
+    padding:7px 14px;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    transition:var(--tr);
+  }
+  #resetBtn:hover{border-color:var(--accent);color:var(--accent);}
+  .upload-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:600;
+    padding:7px 16px;
+    border-radius:var(--radius-sm);
+    background:var(--accent);
+    color:#fff;
+    cursor:pointer;
+    transition:var(--tr);
+    border:none;
+  }
+  .upload-btn:hover{background:var(--accent-h);transform:translateY(-1px);box-shadow:0 4px 12px rgba(99,102,241,.4);}
+  .upload-btn input{display:none;}
+
+  /* ===== TABS ===== */
+  .tabs-wrap{
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:51px;
+    z-index:90;
+  }
+  .tabs{
+    display:flex;
+    gap:4px;
+    padding:10px 0;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    font-size:13px;
+    font-weight:500;
+    padding:7px 18px;
+    border-radius:100px;
+    border:1px solid transparent;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    transition:var(--tr);
+    white-space:nowrap;
+    letter-spacing:-.01em;
+    font-family:inherit;
+  }
+  .tab:hover{background:var(--border-light);color:var(--primary-soft);border-color:var(--border);}
+  .tab.active{
+    background:var(--accent);
+    color:#fff;
+    font-weight:600;
+    box-shadow:0 4px 12px rgba(99,102,241,.35);
+  }
+  .tab .n{font-size:11px;opacity:.65;margin-left:5px;}
+  .tab.active .n{opacity:.9;}
+
+  /* ===== MAIN CONTENT ===== */
+  .main-content{padding:40px 0 80px;}
+
+  /* ===== SECTIONS ===== */
+  .section{margin-bottom:52px;}
+  .section-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:8px;
+  }
+  .section-num{
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--accent);
+    background:rgba(99,102,241,.1);
+    padding:3px 9px;
+    border-radius:6px;
+  }
+  h2.section-title{
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:-.03em;
+    color:var(--primary);
+    margin:0;
+  }
+  p.section-desc{
+    font-size:13.5px;
+    color:var(--muted);
+    margin:6px 0 20px 0;
+    max-width:600px;
+    line-height:1.7;
+  }
+
+  /* ===== KPI ===== */
+  .kpi-row{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+  }
+  @media(max-width:900px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:480px){.kpi-row{grid-template-columns:1fr;}}
+  .kpi{
+    background:var(--surface);
+    border-radius:var(--radius);
+    padding:24px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--border);
+    transition:var(--tr);
+    position:relative;
+    overflow:hidden;
+  }
+  .kpi::after{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;
+    height:3px;
+    background:linear-gradient(90deg,var(--accent),var(--green));
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform .35s ease;
+  }
+  .kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);}
+  .kpi:hover::after{transform:scaleX(1);}
+  .kpi-label{
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:12px;
+  }
+  .kpi-value{
+    font-size:28px;
+    font-weight:800;
+    color:var(--primary);
+    letter-spacing:-.04em;
+    line-height:1.1;
+  }
+  .kpi-sub{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:8px;
+    line-height:1.5;
+  }
+
+  /* ===== FINDINGS / CONCLUSIONS ===== */
+  .findings-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+  }
+  @media(max-width:900px){.findings-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:540px){.findings-grid{grid-template-columns:1fr;}}
+  .finding-card{
+    background:var(--surface);
+    border-radius:var(--radius);
+    padding:22px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--border);
+    transition:var(--tr);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    cursor:default;
+  }
+  .finding-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.1);}
+  .finding-eyebrow{
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding:3px 9px;
+    border-radius:6px;
+    display:inline-block;
+    width:fit-content;
+  }
+  .finding-value{
+    font-size:20px;
+    font-weight:800;
+    letter-spacing:-.03em;
+    line-height:1.2;
+    color:var(--primary);
+  }
+  .finding-label{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--muted);
+  }
+  .finding-detail{
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.6;
+    padding-top:10px;
+    border-top:1px solid var(--border-light);
+    margin-top:4px;
+  }
+  .findings-callout{
+    background:var(--primary);
+    border-radius:var(--radius);
+    padding:24px 28px;
+    margin-top:16px;
+    display:flex;
+    align-items:flex-start;
+    gap:18px;
+    color:#fff;
+  }
+  .findings-callout .callout-icon{font-size:28px;flex-shrink:0;margin-top:2px;}
+  .findings-callout h3{font-size:15px;font-weight:700;margin:0 0 8px 0;}
+  .findings-callout p{font-size:13.5px;color:rgba(255,255,255,.6);line-height:1.7;margin:0;}
+  .findings-callout p strong{color:#fff;font-weight:600;}
+  .findings-callout p em{color:#a5b4fc;font-style:normal;font-weight:600;}
+
+  /* ===== RANKING ===== */
+  .rank-list{
+    background:var(--surface);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    border:1px solid var(--border);
+    overflow:hidden;
+  }
+  .rank-row{
+    display:grid;
+    grid-template-columns:40px 200px 1fr 88px;
+    align-items:center;
+    gap:16px;
+    padding:15px 20px;
+    border-bottom:1px solid var(--border-light);
+    transition:var(--tr);
+  }
+  .rank-row:last-child{border-bottom:none;}
+  .rank-row:hover{background:rgba(99,102,241,.03);}
+  @media(max-width:760px){
+    .rank-row{grid-template-columns:32px 1fr;row-gap:6px;}
+    .rank-row .rank-bar-wrap,.rank-row .rank-score{grid-column:1/-1;}
+  }
+  .rank-ord{
+    font-size:13px;
+    font-weight:700;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .rank-row:nth-child(1) .rank-ord{color:var(--amber);}
+  .rank-row:nth-child(3) .rank-ord{color:#cd7f32;}
+  .rank-name{font-size:14px;font-weight:600;color:var(--primary);}
+  .rank-name .top-answer{
+    display:block;
+    font-size:12px;
+    font-weight:400;
+    color:var(--muted);
+    margin-top:2px;
+    line-height:1.4;
+  }
+  .rank-bar-wrap{background:var(--border-light);height:6px;border-radius:100px;position:relative;overflow:hidden;}
+  .rank-bar-fill{position:absolute;top:0;left:0;bottom:0;border-radius:100px;transition:width .6s cubic-bezier(.4,0,.2,1);background: linear-gradient(90deg, #818cf8, #c084fc, #6366f1, #818cf8);background-size: 300% 100%;animation: gradient-move 4s linear infinite;}
+  .rank-score{
+    font-size:14px;
+    font-weight:700;
+    color:var(--primary);
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+  .methodology{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:12px;
+    padding:14px 18px;
+    background:var(--border-light);
+    border-radius:var(--radius-sm);
+    line-height:1.6;
+    border-left:3px solid var(--accent);
+  }
+
+  /* ===== JOURNEY PANELS ===== */
+  .journey-panels{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+  }
+  @media(max-width:820px){.journey-panels{grid-template-columns:1fr;}}
+  .journey-panel{
+    background:var(--surface);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    border:1px solid var(--border);
+    padding:22px;
+    transition:var(--tr);
+  }
+  .journey-panel:hover{box-shadow:0 10px 30px rgba(0,0,0,.1);transform:translateY(-2px);}
+  .journey-panel-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--border-light);
+  }
+  .journey-panel-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .journey-panel h4{
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:var(--primary);
+    margin:0;
+  }
+  .journey-panel .jp-n{
+    font-size:11px;
+    color:var(--muted);
+    margin-bottom:16px;
+    display:block;
+  }
+  .jp-bar-item{margin-bottom:12px;}
+  .jp-bar-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:8px;
+    margin-bottom:5px;
+  }
+  .jp-bar-label{font-size:13px;color:var(--primary);flex:1;min-width:0;line-height:1.4;word-break:break-word;}
+  .jp-bar-stat{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;}
+  .jp-track{background:var(--border-light);height:7px;border-radius:100px;overflow:hidden;}
+  
+  .chart-other-note{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px dashed var(--border);
+  }
+
+  /* ===== CHART GRID ===== */
+  .chart-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:16px;
+  }
+  @media(max-width:820px){.chart-grid{grid-template-columns:1fr;}}
+  .chart-card{
+    background:var(--surface);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    border:1px solid var(--border);
+    padding:22px;
+    transition:var(--tr);
+  }
+  .chart-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.1);}
+  .chart-card h3{
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    margin:0 0 4px 0;
+    color:var(--primary);
+  }
+  .chart-n{
+    font-size:12px;
+    color:var(--muted);
+    display:block;
+    margin-bottom:18px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--border-light);
+  }
+  .bar-item{margin-bottom:13px;}
+  .bar-item:last-child{margin-bottom:0;}
+  .bar-label-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:5px;
+  }
+  .bar-label-text{font-size:13px;color:var(--primary);flex:1;min-width:0;line-height:1.4;word-break:break-word;}
+  .bar-label-stat{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;}
+  .bar-track{background:var(--border-light);height:6px;border-radius:100px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:100px;transition:width .5s cubic-bezier(.4,0,.2,1);background: linear-gradient(90deg, #818cf8, #c084fc, #6366f1, #818cf8);background-size: 300% 100%;animation: gradient-move 4s linear infinite;}
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state{padding:60px 20px;text-align:center;color:var(--muted);font-size:14px;}
+
+  /* ===== SITE FOOTER ===== */
+  .site-footer{
+    background:var(--primary);
+    color:rgba(255,255,255,.4);
+    padding:32px 0;
+  }
+  .footer-inner{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .footer-brand{font-size:14px;font-weight:700;color:rgba(255,255,255,.9);margin-bottom:4px;}
+  .footer-sub{font-size:12px;}
+
+  /* ===== SCROLL FADE ANIMATION ===== */
+  .fade-in{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .55s ease,transform .55s ease;
+  }
+  .fade-in.visible{opacity:1;transform:none;}
+  .fade-in:nth-child(2){transition-delay:.1s;}
+  .fade-in:nth-child(3){transition-delay:.15s;}
+  .fade-in:nth-child(4){transition-delay:.2s;}
+  .fade-in:nth-child(5){transition-delay:.25s;}
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar{width:5px;height:5px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:100px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--muted);}
+
+  .jp-fill {
+    height:100%;
+    border-radius:100px;
+    transition:width .6s cubic-bezier(.4,0,.2,1);
+    background: linear-gradient(90deg, #818cf8, #c084fc, #6366f1, #818cf8);
+    background-size: 300% 100%;
+    animation: gradient-move 4s linear infinite;
+  }
+  @keyframes gradient-move {
+    0% { background-position: 100% 0%; }
+    100% { background-position: 0% 0%; }
+  }
+
+
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --primary: #f8fafc;
+    --primary-soft: #cbd5e1;
+    --muted: #94a3b8;
+    --border: #334155;
+    --border-light: #1e293b;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  }
+  .theme-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: 12px;
+  }
+  .theme-btn:hover { background: rgba(255,255,255,0.15); }
+  .theme-btn .moon-icon { display: none; }
+  [data-theme="dark"] .theme-btn .sun-icon { display: none; }
+  [data-theme="dark"] .theme-btn .moon-icon { display: block; }
+  
+  /* Fix rank list row hover in dark mode */
+  [data-theme="dark"] .rank-row:hover { background: rgba(255,255,255,0.03); }
+
+
+  /* Fix header, footer, callout in dark mode */
+  [data-theme='dark'] .site-header,
+  [data-theme='dark'] .site-footer,
+  [data-theme='dark'] .findings-callout {
+    background: var(--surface-2);
+  }
+  [data-theme='dark'] .site-header .header-title,
+  [data-theme='dark'] .site-header .header-meta,
+  [data-theme='dark'] .site-footer,
+  [data-theme='dark'] .site-footer .footer-brand,
+  [data-theme='dark'] .findings-callout h3,
+  [data-theme='dark'] .findings-callout p,
+  [data-theme='dark'] .findings-callout p strong {
+    color: var(--primary);
+  }
+  [data-theme='dark'] .findings-callout p em {
+    color: #c084fc;
+  }
+
+</style>
+  
+</head>
+<body>
+
+<!-- STICKY HEADER -->
+<header class="site-header">
+  <div class="wrap">
+    <div class="header-inner">
+      <div class="header-logo">
+        <span class="header-badge">Kelompok 6</span>
+        <span class="header-title">Analisis Proses Pendaftaran &mdash; STMIK-MI</span>
+      </div>
+      
+      <div class="header-meta">
+        
+        <button id="themeToggle" class="theme-btn" aria-label="Toggle Theme">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-content">
+    
+    <h1>Bagaimana calon mahasiswa <em>memutuskan</em> mendaftar di STMIK&#8209;MI?</h1>
+    <p class="hero-desc">Memetakan pola dan faktor pengambilan keputusan pendaftaran berdasarkan kuesioner responden lintas angkatan.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num" id="heroTotal">505</div><div class="lbl">Responden</div></div>
+      <div class="hero-stat"><div class="num">3</div><div class="lbl">Angkatan</div></div>
+      <div class="hero-stat"><div class="num">8</div><div class="lbl">Aspek Dianalisis</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA BAR -->
+<div class="databar">
+  <div class="wrap">
+    <div class="databar-inner">
+      <div class="data-status">
+        <span class="live-dot"></span>
+        Sumber aktif: <strong id="sourceName">Data_Responden_Fix.xlsx</strong>
+        &nbsp;&middot;&nbsp; <span id="statusCount">505</span> responden dianalisis
+      </div>
+      <div class="data-actions">
+        <span id="uploadMsg"></span>
+        <button id="resetBtn" type="button">&#8635; Reset data</button>
+        <label class="upload-btn">
+          &#8593; Upload data (.xlsx / .csv)
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="wrap">
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+  <div class="wrap">
+
+    <!-- SECTION 01: KPI -->
+    <section class="section fade-in">
+      <div class="section-head"><span class="section-num">01</span><h2 class="section-title">Ringkasan Angkatan</h2></div>
+      <br>
+      <div class="kpi-row" id="kpiRow"></div>
+    </section>
+
+    <!-- SECTION 02: JOURNEY -->
+    <section class="section fade-in">
+      <div class="section-head"><span class="section-num">02</span><h2 class="section-title">Alur Perjalanan Keputusan</h2></div>
+      <p class="section-desc">Tiga tahap kunci: bagaimana calon mahasiswa mengenal STMIK-MI, apa yang mendorong, dan siapa yang paling berpengaruh dalam keputusan akhir.</p>
+      <div class="journey-panels" id="journeyPanels"></div>
+    </section>
+
+    <!-- SECTION 03: RANKING -->
+    <section class="section fade-in">
+      <div class="section-head"><span class="section-num">03</span><h2 class="section-title">Faktor Paling Berpengaruh</h2></div>
+      <p class="section-desc">Setiap aspek diberi <strong>Skor Konsentrasi</strong> &mdash; semakin tinggi skor, semakin seragam jawaban responden pada aspek tersebut (konsensus kuat).</p>
+      <div class="rank-list" id="rankList"></div>
+      <div class="methodology" id="methodNote"></div>
+    </section>
+
+    <!-- SECTION 04: CHART GRID -->
+    <section class="section fade-in">
+      <div class="section-head"><span class="section-num">04</span><h2 class="section-title">Distribusi per Aspek</h2></div>
+      <p class="section-desc">Rincian jawaban untuk tiap pertanyaan kuesioner pada kelompok yang sedang dipilih.</p>
+      <div class="chart-grid" id="chartGrid"></div>
+    </section>
+
+    <!-- SECTION 05: TEMUAN UTAMA (KESIMPULAN) -->
+    <section class="section fade-in">
+      <div class="section-head"><span class="section-num">05</span><h2 class="section-title">Kesimpulan Akhir</h2></div>
+      <p class="section-desc">Insight kunci yang dihasilkan otomatis dari data berdasarkan pola keputusan mahasiswa.</p>
+      <div id="conclusionsGrid"></div>
+    </section>
+
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">&copy; Copyright by Kelompok 6</div>
+      </div>
+      <div class="footer-sub">Data: <strong style="color:rgba(255,255,255,.7)" id="statusCountFoot">505</strong> responden</div>
+    </div>
+  </div>
+</footer>
+
+    <script>
+const DEFAULT_DATA = []; // data kini diambil dari API /api/records
+
+</script>
+<script>
+/* ===================== KONFIGURASI FIELD ===================== */
+const FIELD_META = [
+  { key:'faktor_utama',    label:'Faktor Utama Pemilihan',        headerKeys:['faktor utama','faktor apa'] },
+  { key:'pengaruh',        label:'Pihak Paling Berpengaruh',      headerKeys:['berpengaruh dalam keputusan','siapa yang paling'] },
+  { key:'media_kenal',     label:'Media Pengenalan Pertama',      headerKeys:['media apa','mengenal'] },
+  { key:'promosi_efektif', label:'Promosi Paling Efektif',        headerKeys:['promosi apa','promosi yang'] },
+  { key:'latar_belakang',  label:'Latar Belakang Pendidikan',     headerKeys:['latar belakang'] },
+  { key:'minat_tek',       label:'Minat Bidang Teknologi',        headerKeys:['minat utama','bidang teknologi'] },
+  { key:'pekerjaan_ortu',  label:'Pekerjaan Orang Tua/Wali',      headerKeys:['pekerjaan orang tua','pekerjaan'] },
+  { key:'asal_daerah',     label:'Asal Daerah',                   headerKeys:['asal daerah'] },
+  { key:'beasiswa',        label:'Status Beasiswa',                headerKeys:['beasiswa'] },
+];
+// aspek yang dinilai sebagai "faktor pendorong keputusan" (bukan atribut hasil seperti beasiswa/asal daerah)
+const DOMINANCE_KEYS = ['faktor_utama','pengaruh','media_kenal'];
+
+const NIM_KEY_HEADERS = ['nim'];
+const KELAS_KEY_HEADERS = ['kelas'];
+const SCHOOL_KEY_HEADERS = ['asal sekolah'];
+
+let state = { data: DEFAULT_DATA, cohort: 'ALL', sourceName: 'Data_Responden_Fix.xlsx' };
+
+/* ===================== UTIL ===================== */
+function stripPrefix(s){
+  if (s===null || s===undefined) return '';
+  return String(s).trim().replace(/^[A-Za-z]\.\s*/, '');
+}
+function angkatanFromNim(nim){
+  const s = String(nim||'').trim();
+  const pfx = s.slice(0,2);
+  if (pfx === '23') return '2023';
+  if (pfx === '24') return '2024';
+  if (pfx === '25') return '2025';
+  return 'Lainnya';
+}
+function counts(records, key){
+  const c = {};
+  records.forEach(r=>{
+    const raw = r[key];
+    if (raw===null || raw===undefined || String(raw).trim()==='') return;
+    const label = stripPrefix(raw);
+    if (!label) return;
+    c[label] = (c[label]||0) + 1;
+  });
+  return c;
+}
+function sortedEntries(c){
+  return Object.entries(c).sort((a,b)=> b[1]-a[1]);
+}
+function hhiScore(c){
+  const total = Object.values(c).reduce((a,b)=>a+b,0);
+  if (!total) return { score:0, total:0 };
+  const s = Object.values(c).reduce((a,v)=> a + Math.pow(v/total,2), 0);
+  return { score: s*100, total };
+}
+function fmtPct(n,total){ return total ? ((n/total)*100).toFixed(1)+'%' : '0%'; }
+
+/* ===================== PARSER FILE BARU ===================== */
+function findHeaderIndex(headers, keywords){
+  const lower = headers.map(h => (h===null||h===undefined?'':String(h)).toLowerCase());
+  for (const kw of keywords){
+    const idx = lower.findIndex(h => h.includes(kw));
+    if (idx !== -1) return idx;
+  }
+  return -1;
+}
+
+function parseWorkbookToRecords(workbook){
+  const sheetName = workbook.SheetNames[0];
+  const sheet = workbook.Sheets[sheetName];
+  const rows = XLSX.utils.sheet_to_json(sheet, { header:1, raw:false, defval:'' });
+  if (!rows.length) throw new Error('File kosong.');
+  const headers = rows[0];
+
+  const colIndex = {};
+  colIndex.nim = findHeaderIndex(headers, NIM_KEY_HEADERS);
+  colIndex.kelas = findHeaderIndex(headers, KELAS_KEY_HEADERS);
+  FIELD_META.forEach(f=>{ colIndex[f.key] = findHeaderIndex(headers, f.headerKeys); });
+
+  if (colIndex.nim === -1){
+    throw new Error('Kolom NIM tidak ditemukan pada file. Pastikan header kolom mengandung kata "NIM".');
+  }
+
+  const records = [];
+  for (let i=1;i<rows.length;i++){
+    const row = rows[i];
+    if (!row || row.every(c => c===''||c===undefined||c===null)) continue;
+    const nimRaw = row[colIndex.nim];
+    const nim = String(nimRaw||'').replace(/[^0-9]/g,'');
+    if (!nim || nim.length < 6) continue;
+    const rec = { nim, angkatan: angkatanFromNim(nim) };
+    rec.kelas = colIndex.kelas!==-1 ? row[colIndex.kelas] : '';
+    FIELD_META.forEach(f=>{
+      rec[f.key] = colIndex[f.key]!==-1 ? row[colIndex[f.key]] : '';
+    });
+    records.push(rec);
+  }
+  if (!records.length) throw new Error('Tidak ada baris data valid (cek kolom NIM).');
+  return records;
+}
+
+/* ===================== FILE UPLOAD HANDLER ===================== */
+document.getElementById('fileInput').addEventListener('change', async function(e){
+  const file = e.target.files[0];
+  if (!file) return;
+  const msgEl = document.getElementById('uploadMsg');
+  msgEl.className=''; msgEl.textContent = 'Mengunggah ke server...';
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch(API_BASE + '/api/upload?replace=true', { method:'POST', body: fd });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const out = await res.json();
+    await loadFromServer();
+    state.sourceName = file.name;
+    document.getElementById('sourceName').textContent = file.name;
+    msgEl.className='ok';
+    msgEl.textContent = 'Berhasil mengimpor ' + out.imported + ' baris ke server. Dashboard diperbarui.';
+    buildTabs();
+    setCohort('ALL');
+    updateLastUpdated();
+  } catch (err) {
+    msgEl.className='err';
+    msgEl.textContent = 'Gagal mengunggah ke server: ' + err.message;
+    console.error(err);
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', async function(){
+  document.getElementById('uploadMsg').className='';
+  document.getElementById('uploadMsg').textContent = 'Memuat ulang dari server...';
+  document.getElementById('fileInput').value = '';
+  try {
+    await loadFromServer();
+    document.getElementById('uploadMsg').textContent = '';
+    buildTabs();
+    setCohort('ALL');
+    updateLastUpdated();
+  } catch (err) {
+    document.getElementById('uploadMsg').className='err';
+    document.getElementById('uploadMsg').textContent = 'Gagal memuat dari server: ' + err.message;
+  }
+});
+
+/* ===================== TABS ===================== */
+function buildTabs(){
+  const tabsEl = document.getElementById('tabs');
+  tabsEl.innerHTML = '';
+  const cohorts = ['ALL','2023','2024','2025'];
+  const extra = Array.from(new Set(state.data.map(d=>d.angkatan))).filter(a=>!cohorts.includes(a));
+  const all = cohorts.concat(extra);
+  all.forEach(c=>{
+    const n = c==='ALL' ? state.data.length : state.data.filter(d=>d.angkatan===c).length;
+    if (c!=='ALL' && n===0) return;
+    const btn = document.createElement('div');
+    btn.className = 'tab' + (c===state.cohort ? ' active':'');
+    btn.dataset.cohort = c;
+    btn.innerHTML = (c==='ALL' ? 'Semua Angkatan' : 'Angkatan '+c) + ' <span class="n">('+n+')</span>';
+    btn.addEventListener('click', ()=> setCohort(c));
+    tabsEl.appendChild(btn);
+  });
+}
+function setCohort(c){
+  state.cohort = c;
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.classList.toggle('active', t.dataset.cohort === c);
+  });
+  render();
+}
+
+/* ===================== RENDER: KPI ===================== */
+function currentRecords(){
+  if (state.cohort === 'ALL') return state.data;
+  return state.data.filter(d => d.angkatan === state.cohort);
+}
+
+function renderKPI(records){
+  const el = document.getElementById('kpiRow');
+  if (!records.length){
+    el.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Tidak ada data untuk kelompok ini.</div>';
+    return;
+  }
+  const faktorC = counts(records,'faktor_utama');
+  const mediaC = counts(records,'media_kenal');
+  const beasiswaC = counts(records,'beasiswa');
+  const topFaktor = sortedEntries(faktorC)[0];
+  const topMedia = sortedEntries(mediaC)[0];
+  const beasiswaYa = Object.entries(beasiswaC).find(([k])=>/ya/i.test(k));
+  const beasiswaPct = beasiswaYa ? fmtPct(beasiswaYa[1], records.length) : '—';
+
+  const pengaruhC = counts(records,'pengaruh');
+  const topPengaruh = sortedEntries(pengaruhC)[0];
+  const kpis = [
+    { label:'Total Responden', value: records.length, sub: state.cohort==='ALL' ? 'Seluruh angkatan' : 'Angkatan '+state.cohort },
+    { label:'Faktor Utama Dominan', value: topFaktor ? topFaktor[0] : '—', sub: topFaktor ? topFaktor[1]+' responden ('+fmtPct(topFaktor[1],records.length)+')' : '' },
+    { label:'Media Pengenalan Utama', value: topMedia ? topMedia[0] : '—', sub: topMedia ? topMedia[1]+' responden ('+fmtPct(topMedia[1],records.length)+')' : '' },
+    { label:'Pihak Berpengaruh Dominan', value: topPengaruh ? topPengaruh[0] : '—', sub: topPengaruh ? topPengaruh[1]+' responden ('+fmtPct(topPengaruh[1],records.length)+')' : '' },
+  ];
+  el.innerHTML = kpis.map(k=>`
+    <div class="kpi">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+}
+
+/* ===================== RENDER: DOMINANCE RANKING ===================== */
+function renderRanking(records){
+  const el = document.getElementById('rankList');
+  if (!records.length){ el.innerHTML=''; return; }
+  const rows = DOMINANCE_KEYS.map(key=>{
+    const meta = FIELD_META.find(f=>f.key===key);
+    const c = counts(records, key);
+    const { score, total } = hhiScore(c);
+    const top = sortedEntries(c)[0];
+    return { key, label: meta.label, score, top, total };
+  }).sort((a,b)=> b.score - a.score);
+
+  const maxScore = Math.max(...rows.map(r=>r.score), 1);
+
+  el.innerHTML = rows.map((r,i)=>`
+    <div class="rank-row">
+      <div class="rank-ord">${String(i+1).padStart(2,'0')}</div>
+      <div class="rank-name">${r.label}</div>
+      <div>
+        <div class="rank-bar-wrap"><div class="rank-bar-fill" style="width:${(r.score).toFixed(1)}%;opacity:${0.4 + (r.score/100)*0.6}"></div></div>
+        <div class="rank-name" style="margin-top:6px;"><span class="top-answer">Jawaban terbanyak: ${r.top ? r.top[0] : '—'} ${r.top ? '('+fmtPct(r.top[1], r.total)+')' : ''}</span></div>
+      </div>
+      <div class="rank-score">${r.score.toFixed(1)}</div>
+    </div>`).join('');
+
+  document.getElementById('methodNote').innerHTML =
+    'Metodologi: Skor Konsentrasi dihitung dengan indeks Herfindahl&ndash;Hirschman (HHI) &mdash; jumlah kuadrat proporsi tiap jawaban dikali 100, pada skala 0&ndash;100. ' +
+    'Skor mendekati 100 berarti hampir seluruh responden memilih jawaban yang sama pada aspek tersebut (konsensus kuat, sinyal keputusan yang jelas). ' +
+    'Skor rendah berarti jawaban tersebar merata (preferensi beragam, sinyal lemah). Dihitung otomatis ulang setiap kali data diperbarui atau filter angkatan diganti.';
+}
+
+/* ===================== RENDER: CHART GRID ===================== */
+function renderCharts(records){
+  const el = document.getElementById('chartGrid');
+  if (!records.length){ el.innerHTML=''; return; }
+  const keys = ['faktor_utama','pengaruh','media_kenal'];
+  const TOP_N = 10; // tampilkan max 10 jawaban teratas
+  el.innerHTML = keys.map(key=>{
+    const meta = FIELD_META.find(f=>f.key===key);
+    const c = counts(records, key);
+    const allEntries = sortedEntries(c);
+    const total = allEntries.reduce((a,[,v])=>a+v,0);
+    const topEntries = allEntries.slice(0, TOP_N);
+    const otherCount = allEntries.slice(TOP_N).reduce((a,[,v])=>a+v,0);
+    const max = topEntries.length ? topEntries[0][1] : 1;
+
+    const bars = topEntries.map(([label,v],idx)=>{
+      const pct = fmtPct(v,total);
+      const barW = (v/total*100).toFixed(1);
+      // Hapus prefix huruf di depan ("A. ", "B. " dll) untuk tampilan
+      const cleanLabel = label.replace(/^[A-Z]\. /, '');
+      return `
+      <div class="bar-item">
+        <div class="bar-label-row">
+          <span class="bar-label-text">${cleanLabel}</span>
+          <span class="bar-label-stat">${v} &nbsp;&middot;&nbsp; ${pct}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${barW}%;opacity:${0.4 + (v/total)*0.6}"></div></div>
+      </div>`;
+    }).join('');
+
+    const otherNote = otherCount > 0 ? `<div class="chart-other-note">+ ${allEntries.length - TOP_N} jawaban lain &nbsp;&middot;&nbsp; ${fmtPct(otherCount,total)} responden</div>` : '';
+
+    return `<div class="chart-card">
+      <h3>${meta.label}</h3>
+      <span class="chart-n">n = ${total} jawaban &nbsp;&middot;&nbsp; ${allEntries.length} kategori</span>
+      ${bars || '<div class="empty-state">Tidak ada data</div>'}
+      ${otherNote}
+    </div>`;
+  }).join('');
+}
+
+/* ===================== RENDER: JOURNEY PANELS (3-panel bar chart) ===================== */
+function renderSankey(records){
+  const el = document.getElementById('journeyPanels');
+  if (!records.length){ el.innerHTML=''; return; }
+
+  const stages = [
+    { key:'media_kenal',  title:'Media Pengenalan',          color:'var(--teal)',  dotColor:'#8b5cf6' },
+    { key:'faktor_utama', title:'Faktor Utama Pemilihan',    color:'var(--stamp)', dotColor:'#8b5cf6' },
+    { key:'pengaruh',     title:'Pihak Paling Berpengaruh',  color:'var(--gold)',  dotColor:'#8b5cf6' },
+  ];
+  const TOP = 7;
+
+  el.innerHTML = stages.map(stage => {
+    const c = counts(records, stage.key);
+    const all = sortedEntries(c);
+    const total = all.reduce((a,[,v])=>a+v, 0);
+    const top = all.slice(0, TOP);
+    const otherCnt = all.slice(TOP).reduce((a,[,v])=>a+v, 0);
+    const maxVal = top.length ? top[0][1] : 1;
+
+    const bars = top.map(([label, v]) => {
+      const cleanLabel = label.replace(/^[A-Z]\. /, '');
+      const pct = fmtPct(v, total);
+      const w = (v / total * 100).toFixed(1);
+      return `
+        <div class="jp-bar-item">
+          <div class="jp-bar-top">
+            <span class="jp-bar-label">${cleanLabel}</span>
+            <span class="jp-bar-stat">${v} &nbsp;&middot;&nbsp; ${pct}</span>
+          </div>
+          <div class="jp-track"><div class="jp-fill" style="width:${w}%;opacity:${0.4 + (v/total)*0.6}"></div></div>
+        </div>`;
+    }).join('');
+
+    const otherNote = otherCnt > 0
+      ? `<div class="chart-other-note">+ ${all.length - TOP} lainnya &nbsp;&middot;&nbsp; ${fmtPct(otherCnt,total)} responden</div>`
+      : '';
+
+    return `<div class="journey-panel">
+      <div class="journey-panel-head">
+        <div class="journey-panel-dot" style="background:${stage.dotColor}"></div>
+        <h4>${stage.title}</h4>
+      </div>
+      <span class="jp-n">n = ${total} &nbsp;&middot;&nbsp; ${all.length} kategori</span>
+      ${bars}
+      ${otherNote}
+    </div>`;
+  }).join('');
+}
+
+/* ===================== CONCLUSIONS / TEMUAN UTAMA ===================== */
+function renderConclusions(records){
+  const el = document.getElementById('conclusionsGrid');
+  if(!records.length){ el.innerHTML=''; return; }
+  const total = records.length;
+  const mediaC  = counts(records,'media_kenal');
+  const faktorC = counts(records,'faktor_utama');
+  const pengaruhC = counts(records,'pengaruh');
+  const beasiswaC = counts(records,'beasiswa');
+  const latarC  = counts(records,'latar_belakang');
+  const promoC  = counts(records,'promosi_efektif');
+  const topMedia   = sortedEntries(mediaC)[0];
+  const topFaktor  = sortedEntries(faktorC)[0];
+  const topPengaruh= sortedEntries(pengaruhC)[0];
+  const topLatar   = sortedEntries(latarC)[0];
+  const topPromo   = sortedEntries(promoC)[0];
+  const bsYa = Object.entries(beasiswaC).find(([k])=>/^a\b|\bya\b/i.test(k));
+  const bsPct = bsYa ? fmtPct(bsYa[1],total) : '—';
+  const cl = s => s ? s.replace(/^[A-Z]\. /,'') : '—';
+
+  const cards = [
+    { tag:'Media Pengenalan',  tagBg:'#eef2ff', tagFg:'#6366f1',
+      val: cl(topMedia?topMedia[0]:'—'),
+      stat: topMedia ? `${topMedia[1]} responden &nbsp;&middot;&nbsp; ${fmtPct(topMedia[1],total)}` : '',
+      desc:'Jalur utama yang digunakan calon mahasiswa untuk pertama kali mengenal STMIK-MI.' },
+    { tag:'Faktor Utama',      tagBg:'#fef3c7', tagFg:'#d97706',
+      val: cl(topFaktor?topFaktor[0]:'—'),
+      stat: topFaktor ? `${topFaktor[1]} responden &nbsp;&middot;&nbsp; ${fmtPct(topFaktor[1],total)}` : '',
+      desc:'Alasan terkuat yang mendorong keputusan mendaftar ke STMIK-MI.' },
+    { tag:'Pihak Berpengaruh', tagBg:'#dcfce7', tagFg:'#16a34a',
+      val: cl(topPengaruh?topPengaruh[0]:'—'),
+      stat: topPengaruh ? `${topPengaruh[1]} responden &nbsp;&middot;&nbsp; ${fmtPct(topPengaruh[1],total)}` : '',
+      desc:'Sosok yang paling besar pengaruhnya dalam pengambilan keputusan akhir.' }
+  ];
+
+  const cardsHtml = `<div class="findings-grid">${cards.map(c=>`
+    <div class="finding-card">
+      <span class="finding-eyebrow" style="background:${c.tagBg};color:${c.tagFg}">${c.tag}</span>
+      <div class="finding-value">${c.val}</div>
+      <div class="finding-label">${c.stat}</div>
+      <div class="finding-detail">${c.desc}</div>
+    </div>`).join('')}</div>`;
+
+  const callout = `<div class="findings-callout">
+    <div class="callout-icon">&#128161;</div>
+    <div>
+      <h3>Kesimpulan — Kelompok 6</h3>
+      <p>Berdasarkan analisis terhadap <strong>${total} responden</strong>, mayoritas calon mahasiswa STMIK-MI mengenal kampus melalui <em>${cl(topMedia?topMedia[0]:'—')}</em> (${topMedia?fmtPct(topMedia[1],total):'—'}). Faktor pendorong terbesar adalah <em>${cl(topFaktor?topFaktor[0]:'—')}</em>, dengan pihak paling berpengaruh adalah <em>${cl(topPengaruh?topPengaruh[0]:'—')}</em>. Temuan ini menunjukkan bahwa <strong>jaringan sosial (word-of-mouth)</strong> memainkan peran dominan dalam proses pengambilan keputusan pendaftaran di STMIK-MI.</p>
+    </div>
+  </div>`;
+
+  el.innerHTML = cardsHtml + callout;
+}
+
+/* ===================== MASTER RENDER ===================== */
+function updateLastUpdated(){
+  const now = new Date();
+  const str = now.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+  const elH = document.getElementById('lastUpdated');
+  const elF = document.getElementById('lastUpdatedFoot');
+  if(elH) elH.textContent = str;
+  if(elF) elF.textContent = str;
+  const elSF = document.getElementById('statusCountFoot');
+  if(elSF) elSF.textContent = state.data.length;
+  const elHT = document.getElementById('heroTotal');
+  if(elHT) elHT.textContent = state.data.length;
+}
+
+function render(){
+  const records = currentRecords();
+  document.getElementById('statusCount').textContent = state.data.length;
+  renderKPI(records);
+  renderConclusions(records);
+  renderSankey(records);
+  renderRanking(records);
+  renderCharts(records);
+  updateLastUpdated();
+}
+
+
+/* ===== THEME TOGGLE ===== */
+const themeBtn = document.getElementById('themeToggle');
+if(themeBtn) {
+  const currentTheme = localStorage.getItem('theme') || 'light';
+  if (currentTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+
+  themeBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const newTheme = isDark ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+  });
+}
+
+/* ===================== KONEKSI SERVER / INIT ===================== */
+// Kosong = frontend & API satu origin (buka lewat http://localhost:3000).
+// Kalau backend beda server, isi mis. 'https://api-kamu.up.railway.app'.
+const API_BASE = '';
+
+async function loadFromServer(){
+  const res = await fetch(API_BASE + '/api/records');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const { data } = await res.json();
+  // angkatan dijadikan string agar cocok dengan filter cohort ('2023', dst).
+  state.data = data.map(r => ({ ...r, angkatan: String(r.angkatan) }));
+  state.sourceName = 'API /api/records';
+  const sn = document.getElementById('sourceName');
+  if (sn) sn.textContent = state.sourceName;
+}
+
+(async function init(){
+  try {
+    await loadFromServer();
+  } catch (err) {
+    console.error('Gagal terhubung ke server API:', err);
+    const msg = document.getElementById('uploadMsg');
+    if (msg) { msg.className='err'; msg.textContent = 'Gagal terhubung ke server API (' + err.message + '). Pastikan backend berjalan.'; }
+  }
+  buildTabs();
+  render();
+})();
+
+/* ===== SCROLL FADE-IN ANIMATION ===== */
+(function(){
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  },{threshold:0.07});
+  document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+})();
+
+/* ===== ANIMATED COUNTER FOR KPI ===== */
+function animateCounter(el, target){
+  const num = parseFloat(target);
+  if(isNaN(num)) return;
+  const isPercent = String(target).includes('%');
+  const duration = 900;
+  const start = performance.now();
+  const update = (now)=>{
+    const p = Math.min((now-start)/duration,1);
+    const ease = 1-Math.pow(1-p,3);
+    const cur = Math.round(ease*num);
+    el.textContent = cur + (isPercent?'%':'');
+    if(p<1) requestAnimationFrame(update);
+    else el.textContent = target;
+  };
+  requestAnimationFrame(update);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const kpiObs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const valEl = e.target.querySelector('.kpi-value');
+        if(valEl && /^[\d,.%]+$/.test(valEl.textContent.trim())){
+          animateCounter(valEl, valEl.textContent.trim());
+        }
+        kpiObs.unobserve(e.target);
+      }
+    });
+  },{threshold:0.5});
+  document.querySelectorAll('.kpi').forEach(el=>kpiObs.observe(el));
+});
+
+</script>
+</body>
+</html>
