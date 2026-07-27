@@ -1,0 +1,1 @@
+# stmik-mi-analytics
